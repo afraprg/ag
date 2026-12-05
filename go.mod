@@ -1,5 +1,5 @@
-module ag
+module github.com/afraprg/ag
 
-go 1.16
+go 1.27
 
-require gopkg.in/yaml.v2 v2.4.0 // indirect
+require gopkg.in/yaml.v3 v3.0.1

@@ -1,29 +1,25 @@
 - name: glcp
-  description: with this command you can create a goland project
+  description: create a Go project and open it in GoLand
   flags:
     - name: pn
       description: project name
-      optional: false
-      default: project 1
+      default: project1
     - name: pt
-      description: location
+      description: parent directory
       optional: true
-      default: "/Users/mostafahosseini/go/src/"
+      default: ~/go/src
   cmds:
-    - cd ${pt}
-    - mkdir ${pn}
-    - cd ${pn}
+    - mkdir -p "${pt}/${pn}"
+    - cd "${pt}/${pn}"
     - git init
     - touch main.go
     - git add .
     - goland .
-- name: test_2
+- name: hello
+  description: write a greeting into a file
+  flags:
+    - name: name
+      description: who to greet
   cmds:
-    - cd /root
-    - echo "hello world"
-    - mkdir test
-    - cd test
-    - mkdir test2
-    - cd test2
-    - touch main.txt
-    - echo "Hi!" > main.txt
+    - echo "Hi ${name}!" > /tmp/hello.txt
+    - cat /tmp/hello.txt

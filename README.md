@@ -1,62 +1,93 @@
 # AG
 
-![GO Version](https://img.shields.io/github/go-mod/go-version/afraprg/ag?style=for-the-badge) ![TAG](https://img.shields.io/github/v/tag/afraprg/ag?style=for-the-badge)
+![GO Version](https://img.shields.io/github/go-mod/go-version/afraprg/ag?style=for-the-badge) ![TAG](https://img.shields.io/github/v/tag/afraprg/ag?sort=semver&style=for-the-badge) ![CI](https://img.shields.io/github/actions/workflow/status/afraprg/ag/ci.yml?branch=main&style=for-the-badge)
 
 ## Introduction
 
-**ag** is a command line tool that similar to **Makefile**. with ag you can make an alias for group of commands with custom flags.
-
-This tool is developed with golang.
+**ag** is a small command line tool similar to **make**: you give a group of shell commands a name, describe the flags it takes, and then run it with `ag <name> --flag=value`.
 
 ## Installation
 
-You can download the latest version on the [Release page](https://github.com/afraprg/ag/releases), after download you must move the binary file to **/usr/local/bin/ag** .
+The latest release is **v1.1.0**. Building from source needs **Go 1.27** or newer.
 
-### Docker
+### Go
 
-In _<your_config_path>_ you must create a **.ag.yaml** file
+    go install github.com/afraprg/ag@v1.1.0    # or @latest
 
-    docker pull mostafahosseinime/ag
-    docker run -v <your_config_path>:/root -it mostafahosseinime/ag:latest <your_command>
+### Prebuilt binaries
+
+Download the archive for your OS from the [Releases page](https://github.com/afraprg/ag/releases), extract it, and move `ag` to a directory on your `PATH` (for example `/usr/local/bin`).
 
 ### Build from source
 
     go build .
     mv ag /usr/local/bin/ag
 
+### Docker
+
+Put a `.ag.yaml` file in `<your_config_path>`, then:
+
+    docker pull mostafahosseinime/ag
+    docker run --rm -it -v <your_config_path>:/root mostafahosseinime/ag:latest <command> [--flag=value ...]
+
 ## Config
-for the first step you have to create a config file, In the file below I have created an example of a config, you can create a file with your custom config.
+
+A config file is a YAML list of commands:
+
 ```yaml
 - name: glcp
-  description: with this command you can create a goland project
+  description: create a Go project and open it in GoLand
   flags:
     - name: pn
       description: project name
-      optional: false
-      default: project 1
+      default: project1
     - name: pt
-      description: location
+      description: parent directory
       optional: true
-      default: "/Users/mostafahosseini/go/src/"
+      default: ~/go/src
   cmds:
-    - cd ${pt}
-    - mkdir ${pn}
-    - cd ${pn}
+    - mkdir -p "${pt}/${pn}"
+    - cd "${pt}/${pn}"
     - git init
     - touch main.go
     - git add .
     - goland .
 ```
-after create the config file you must run the following command:
 
-       $ ag init your_config.yaml
+| Field | Meaning |
+| --- | --- |
+| `name` | The command name you type after `ag`. It can't be one of the built-ins: `init`, `list`, `help`, `version`. |
+| `description` | Shown by `ag list` and `ag <command> --help`. |
+| `flags[].name` | Used as `--name=value` and as `${name}` in `cmds`. Letters, digits and `_` only. |
+| `flags[].default` | Used when the flag isn't given. `~` and `$VARS` in defaults are expanded. |
+| `flags[].optional` | A flag with no default is required unless `optional: true`. If it isn't given, it's empty. |
+| `cmds` | Shell lines run in order by `bash`. ag stops at the first line that fails. |
 
-## Run
+Flag values are passed to the script as environment variables, so bash expands `${name}` itself. Put quotes around them (`"${name}"`) when a value may contain spaces.
 
-after run init command with that config you can create a new golang project and finaly open in goland with this command:
+### Where ag looks for the config
 
-       $ ag glcp --pn=example_project --pt=/users/mostafahosseini/go/src/example_project
+1. The file in the `AG_CONFIG` environment variable, if set
+2. The nearest `.ag.yaml` in the current directory or one of its parents (one per project, like a `Makefile`)
+3. `~/.ag.yaml`
 
-also, I created [an example file](https://github.com/afraprg/ag/blob/main/.docker/.ag.yaml "an example file") in this repository.
+To install a config as your global `~/.ag.yaml`:
 
+    ag init your_config.yaml          # use --force to replace an existing one
 
+## Usage
+
+    ag                                  # list commands
+    ag list                             # list commands
+    ag glcp --help                      # show a command's flags
+    ag glcp --pn=example --pt ~/code    # run it (--flag=value or --flag value)
+    ag glcp --pn=example --dry-run      # print the script without running it
+    ag version
+
+ag exits with the exit code of the failing command, so you can use it in scripts.
+
+There is an [example config](.docker/.ag.yaml) in this repository.
+
+## Releasing
+
+Push a tag such as `v1.2.0`. GitHub Actions runs the tests and publishes binaries for Linux and macOS with [GoReleaser](https://goreleaser.com).

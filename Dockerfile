@@ -1,8 +1,15 @@
-FROM golang:1.19.10-buster
-
-WORKDIR $GOPATH/src/github.com/afraprg/ag
+# Build stage
+FROM golang:1.27-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
-RUN go get -d -v ./...
-RUN go install -v ./...
-RUN go build .
-ENTRYPOINT ["./ag"]
+ARG VERSION=dev
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o /out/ag .
+
+# Runtime stage: ag runs commands with bash, so the image needs a shell.
+FROM alpine:3.23
+RUN apk add --no-cache bash git
+COPY --from=build /out/ag /usr/local/bin/ag
+WORKDIR /root
+ENTRYPOINT ["ag"]
