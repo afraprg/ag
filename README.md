@@ -6,13 +6,15 @@
 
 **ag** is a small command line tool similar to **make**: you give a group of shell commands a name, describe the flags it takes, and then run it with `ag <name> --flag=value`.
 
+![ag demo](docs/demo.gif)
+
 ## Installation
 
-The latest release is **v1.1.0**. Building from source needs **Go 1.27** or newer.
+The latest release is **v1.1.1**. Building from source needs **Go 1.27** or newer.
 
 ### Go
 
-    go install github.com/afraprg/ag@v1.1.0    # or @latest
+    go install github.com/afraprg/ag@v1.1.1    # or @latest
 
 ### Prebuilt binaries
 
@@ -62,6 +64,8 @@ A config file is a YAML list of commands:
 | `flags[].default` | Used when the flag isn't given. `~` and `$VARS` in defaults are expanded. |
 | `flags[].optional` | A flag with no default is required unless `optional: true`. If it isn't given, it's empty. |
 | `cmds` | Shell lines run in order by `bash`. ag stops at the first line that fails. |
+
+If a command contains `: ` (colon and space), YAML needs it quoted (`- "echo 'a: b'"`) or written as a block (`- |` followed by the command on the next line). Blocks are also handy for multi-line commands.
 
 Flag values are passed to the script as environment variables, so bash expands `${name}` itself. Put quotes around them (`"${name}"`) when a value may contain spaces.
 

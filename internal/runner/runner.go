@@ -23,7 +23,12 @@ type Options struct {
 // Script returns the bash script for a command. It stops at the first
 // failing line.
 func Script(cmd *config.Command) string {
-	return "set -e\n" + strings.Join(cmd.Cmds, "\n") + "\n"
+	lines := make([]string, len(cmd.Cmds))
+	for i, c := range cmd.Cmds {
+		// YAML block scalars (- |) keep a trailing newline; drop it.
+		lines[i] = strings.TrimRight(c, "\n")
+	}
+	return "set -e\n" + strings.Join(lines, "\n") + "\n"
 }
 
 // DryRun returns a standalone script equivalent to what Run would execute.

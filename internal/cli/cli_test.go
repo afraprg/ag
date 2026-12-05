@@ -147,6 +147,18 @@ func TestListAndHelp(t *testing.T) {
 			t.Fatalf("%v: %+v", args, r)
 		}
 	}
+	a := &app{env: Env{HomeDir: func() (string, error) { return "/home/u", nil }}}
+	for in, want := range map[string]string{
+		"/home/u/.ag.yaml":   "~/.ag.yaml",
+		"/home/u/p/.ag.yaml": "~/p/.ag.yaml",
+		"/home/ux/.ag.yaml":  "/home/ux/.ag.yaml",
+		"/etc/.ag.yaml":      "/etc/.ag.yaml",
+	} {
+		if got := a.displayPath(in); got != want {
+			t.Errorf("displayPath(%q) = %q, want %q", in, got, want)
+		}
+	}
+
 	r = runAg(t, "", "version")
 	if r.stdout != "ag v1.2.3\n" {
 		t.Fatalf("version: %+v", r)

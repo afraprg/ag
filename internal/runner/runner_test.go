@@ -51,6 +51,14 @@ func TestRunStopsOnFirstError(t *testing.T) {
 	}
 }
 
+func TestScriptTrimsBlockScalars(t *testing.T) {
+	cmd := &config.Command{Cmds: []string{"for i in 1 2; do\n  echo $i\ndone\n", "echo end"}}
+	want := "set -e\nfor i in 1 2; do\n  echo $i\ndone\necho end\n"
+	if got := Script(cmd); got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
 func TestRunStderr(t *testing.T) {
 	cmd := &config.Command{Name: "t", Cmds: []string{"echo oops >&2"}}
 	_, stderr, err := run(t, cmd, nil)

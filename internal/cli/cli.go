@@ -129,7 +129,7 @@ func (a *app) list(bare bool) int {
 	if err != nil {
 		return a.errorf(exitError, "%v", err)
 	}
-	fmt.Fprintf(a.env.Stdout, "Commands (%s):\n", cfg.Path)
+	fmt.Fprintf(a.env.Stdout, "Commands (%s):\n", a.displayPath(cfg.Path))
 	tw := tabwriter.NewWriter(a.env.Stdout, 0, 0, 3, ' ', 0)
 	for _, c := range cfg.Commands {
 		fmt.Fprintf(tw, "  %s\t%s\n", c.Name, c.Description)
@@ -139,6 +139,18 @@ func (a *app) list(bare bool) int {
 		fmt.Fprintln(a.env.Stdout, "\nRun 'ag <command> --help' for a command's flags, or 'ag help' for usage.")
 	}
 	return exitOK
+}
+
+// displayPath shortens paths under the home directory to ~/...
+func (a *app) displayPath(p string) string {
+	home, err := a.env.HomeDir()
+	if err != nil || home == "" {
+		return p
+	}
+	if rel, err := filepath.Rel(home, p); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return filepath.Join("~", rel)
+	}
+	return p
 }
 
 func (a *app) commandHelp(name string) int {
