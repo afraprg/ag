@@ -95,3 +95,7 @@ There is an [example config](.docker/.ag.yaml) in this repository.
 ## Releasing
 
 Push a tag such as `v1.2.0`. GitHub Actions runs the tests and publishes binaries for Linux and macOS with [GoReleaser](https://goreleaser.com).
+
+## License
+
+[MIT](LICENSE)
